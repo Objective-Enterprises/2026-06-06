@@ -12,6 +12,7 @@ export const THREAD_API = {
   GET_ALL: '/threads',
   GET_BY_ID: (id) => `/threads/${id}`,
   CREATE: '/threads',
+  SUMMARIZE: (id) => `/threads/${id}/summarize`,
   UPVOTE: (id) => `/threads/${id}/upvote`,
   DOWNVOTE: (id) => `/threads/${id}/downvote`,
 };

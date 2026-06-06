@@ -4,6 +4,7 @@ import {
   createNewThread,
   updateThreadById,
   deleteThreadById,
+  summarizeThread as summarizeThreadService,
 } from "../services/threadService.js";
 import { createAppError } from "../utils/createAppError.js";
 
@@ -67,5 +68,15 @@ export const deleteThread = async (req, res) => {
     success: true,
     message: "Thread deleted successfully",
     data: deletedThread,
+  });
+};
+
+// POST /api/threads/:id/summarize
+export const summarizeThread = async (req, res) => {
+  const summary = await summarizeThreadService(req.params.id);
+  res.status(200).json({
+    success: true,
+    message: "Thread summarized successfully",
+    data: { summary },
   });
 };

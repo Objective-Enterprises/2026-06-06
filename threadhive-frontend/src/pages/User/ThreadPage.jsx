@@ -10,11 +10,12 @@ import {
   addComment,
   clearComments,
 } from "../../reducers/commentSlice.js";
+import { summarizeThread } from "../../services/threadService.js";
 
 import ThreadCard from "../../components/ThreadList/ThreadCard";
 import CommentForm from "../../components/Comment/CommentForm";
 import CommentList from "../../components/Comment/CommentList";
-import { Container, Card, Button, Spinner, Alert } from "react-bootstrap";
+import { Container, Card, Button, Spinner, Alert, Badge } from "react-bootstrap";
 import "./ThreadPage.css";
 
 export default function Thread() {
@@ -23,6 +24,9 @@ export default function Thread() {
   const dispatch = useDispatch();
 
   const [commentText, setCommentText] = useState("");
+  const [summary, setSummary] = useState(null);
+  const [summaryLoading, setSummaryLoading] = useState(false);
+  const [summaryError, setSummaryError] = useState(null);
 
   const {
     thread,
@@ -47,6 +51,19 @@ export default function Thread() {
       dispatch(clearComments());
     };
   }, [dispatch, threadId]);
+
+  const handleSummarize = async () => {
+    setSummaryLoading(true);
+    setSummaryError(null);
+    try {
+      const text = await summarizeThread(threadId);
+      setSummary(text);
+    } catch (err) {
+      setSummaryError(err.response?.data?.message ?? "Failed to generate summary.");
+    } finally {
+      setSummaryLoading(false);
+    }
+  };
 
   const handlePostComment = () => {
     if (!commentText.trim()) return;
@@ -92,6 +109,47 @@ export default function Thread() {
       {/* Thread Card */}
       <div className="mb-4">
         <ThreadCard thread={thread} goBack={() => navigate(-1)} />
+      </div>
+
+      {/* AI Summary */}
+      <div className="mb-4">
+        <Button
+          variant="outline-primary"
+          onClick={handleSummarize}
+          disabled={summaryLoading}
+          className="mb-3"
+        >
+          {summaryLoading ? (
+            <>
+              <Spinner animation="border" size="sm" className="me-2" />
+              Summarizing…
+            </>
+          ) : (
+            <>
+              <i className="bi bi-stars me-2" />
+              Summarize
+            </>
+          )}
+        </Button>
+
+        {summaryError && (
+          <Alert
+            variant="danger"
+            onClose={() => setSummaryError(null)}
+            dismissible
+          >
+            {summaryError}
+          </Alert>
+        )}
+
+        {summary && (
+          <Card>
+            <Card.Body>
+              <Badge bg="secondary" className="mb-2">AI Summary</Badge>
+              <Card.Text>{summary}</Card.Text>
+            </Card.Body>
+          </Card>
+        )}
       </div>
 
       {/* Post Comment Input */}

@@ -2,6 +2,7 @@ import Thread from "../models/Thread.js";
 import User from "../models/User.js";
 import Subreddit from "../models/Subreddit.js";
 import { createAppError } from "../utils/createAppError.js";
+import { generateThreadSummary } from "./geminiService.js";
 
 export const fetchAllThreads = async () => {
   const threads = await Thread.find()
@@ -60,4 +61,14 @@ export const deleteThreadById = async (id) => {
   }
 
   return deletedThread;
+};
+
+export const summarizeThread = async (id) => {
+  const thread = await Thread.findById(id);
+
+  if (!thread) {
+    throw createAppError("Thread not found", 404);
+  }
+
+  return generateThreadSummary(thread);
 };
